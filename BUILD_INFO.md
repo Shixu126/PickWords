@@ -1,86 +1,79 @@
-# 拾词 PickWords 1.1.3 构建与验收信息
+# 拾词 PickWords 1.2.1 构建与验收信息
 
-## 本版更新
+## 本次修复
 
-- 「我的」页新增「更新」入口，可查看当前版本与 GitHub 项目位置。
-- 新增「更新」页面，展示当前版本、项目地址和更新方式。
-- GitHub 项目地址支持在浏览器中打开，也可一键复制。
-- 「关于」页新增「项目地址」卡片，展示同一个 GitHub 项目位置。
-- 重新整理 1.1.2 更新日志，改成面向用户的版本说明。
-- 版本更新为 1.1.3（versionCode 6）。
+版本：1.2.1（versionCode 8）
 
-项目地址：
+## 一、答题提示音
 
-```
-https://github.com/Shixu126/PickWords
-```
+- 原因定位：原 SoundPool 使用 USAGE_ASSISTANCE_SONIFICATION 系统提示音通道，部分设备会将该通道静音；WAV 文件本身已验证为合法 PCM。
+- 正确/错误音效改用 MediaPlayer 预加载，使用 USAGE_MEDIA + CONTENT_TYPE_MUSIC 媒体通道。
+- 播放前停止/复位旧音频，保留一次性答题反馈 token，每题只响一次。
+- MediaPlayer 创建失败时，回退到 SoundPool 媒体通道。
+- 不申请音频或振动权限。
+- 文件：AnswerSoundPlayer.kt、SessionScreen.kt。
 
-## 更新日志文案
+## 二、学习总结图周期
 
-1.1.3：
+- 仅近30天总结使用 12 周学习日历。
+- 今天恢复「今天的小结」，近7天恢复「每日答题」柱状图。
+- 未新增近3天周期（用户确认不需要）。
+- 文件：SummaryImageViewModel.kt、SummaryImageGenerator.kt。
 
-- 「我的」新增「更新」入口，可查看当前版本与项目位置
-- 「关于」新增 GitHub 项目地址，支持打开或复制链接
+## 三、学习总结图视觉重设计
 
-1.1.2（已在应用内重写，不再写成开发过程记录）：
+- 去掉大面积高饱和主色块，改为柔和背景与 surface 卡片，主色用于大数字、正确率环和细节。
+- 头部使用应用图标、品牌文字、LEARNING SUMMARY 与日期。
+- 主数据卡改为大数字 + 正确率环；指标区改为一张三列卡片，统一基线与分隔线。
+- 内容区按周期显示学习日历或原图表；页脚保留品牌语与右下角头像昵称。
+- 大数字与指标值自动缩放，避免溢出、偏移和裁切。
+- 颜色全部取自当前主题 palette，兼容浅色/深色/Monet。
+- 文件：SummaryImageGenerator.kt。
+- 本地预览坐标检查：/tmp/summary-mock-baseline.png（开发阶段参考，不打包）。
 
-- 更新应用图标，采用全新的拾词标识
-- 答题新增震动反馈：选对时轻快确认，选错时明确提示
+## 四、内置词书入口
 
-## 更新页说明
+- 点击「导入词书」后，面板标题为「添加词书」。
+- 初始页顶部直接显示「内置词书」区域，列出 8 本内置词书、分类、词数与添加按钮。
+- 支持加载中、添加中、已添加、失败重试；默认不自动添加。
+- 移除词书页原有的独立「内置词书」快捷入口和独立 Sheet。
+- 文件：ImportSheet.kt、BooksScreen.kt、BuiltinBooksSheet.kt、BuiltinBooksViewModel.kt。
 
-- 拾词没有 INTERNET 权限，不会自动联网检查或下载更新。
-- 「在浏览器中打开」通过系统外部浏览器访问项目地址，不改变应用自身的离线权限。
-- 无法打开浏览器时，可复制地址手动访问。
-- 更新页只展示版本与项目位置，不伪造“已检查更新”等结果。
+## 五、连续学习卡片宽度
 
-## 正式产物
+- StreakCard 的 Surface 增加 fillMaxWidth，与「学习总结图」卡片等宽。
+- 文件：StatsScreen.kt。
 
-- 文件：`app-release.apk`
-- 包名：`com.shixu.pickwords`
-- 版本：1.1.3（versionCode 6）
-- 大小：1,882,813 bytes（约 1.80 MiB）
-- SHA-256：`b2c9f347709415c0f7e282a394a4153fbca615730c88b48bc1aa1b357845df18`
-- minSdk：26（Android 8.0）
-- targetSdk / compileSdk：35
-- 原生 ABI：仅 `arm64-v8a`
-- 正式构建：R8、资源压缩、签名
-- 签名：APK Signature Scheme v2 验证通过
-- 签名证书：`CN=SHIXU, OU=PickWords, O=SHIXU, L=Shanghai, C=CN`
-- 证书 SHA-256：`7f81c4bdc1f1ccd6d63705614b6f0e66fcf2c19aaa200925393c6b6c2d3cecaf`
+## 六、底部导航
+
+- 移除标签页的 saveState/restoreState。
+- 点击标签清除该标签内部层级，直接回到对应首页。
+- 点击当前标签也重建该标签首页，不恢复上次内容。
+- 保留页面内部返回与预测性返回。
+- 文件：PickWordsApp.kt。
 
 ## 自动检查
 
-- 单元测试：49 个，0 失败，0 错误，0 跳过
-- `aapt2`：包名、versionCode 6、versionName 1.1.3、SDK 35、仅 arm64-v8a
+- 单元测试：50 个，0 失败，0 错误，0 跳过
+- 编译：BUILD SUCCESSFUL
+- 包名 / versionCode 8 / versionName 1.2.1 / SDK 35 / arm64-v8a 正确
 - 权限：无 INTERNET、存储、相机或振动权限
-- `apksigner verify`：Verifies
-- APK 的 DEX 中已确认包含项目地址 `https://github.com/Shixu126/PickWords`
-- 图标资源、预测性返回、首次使用协议和震动反馈保持 1.1.2 状态
+- APK Signature Scheme v2：Verifies
+- APK 内置词书 assets 9 个文件、两段答题 WAV 均已打包
+- Room schema 版本 3
 
-## 构建命令
+## 正式产物
 
-```bash
-python3 scripts/generate_icons.py
-bash ./gradlew :app:testDebugUnitTest :app:assembleRelease
-```
+- 文件：app-release.apk
+- 大小：4,353,064 bytes（约 4.15 MiB）
+- SHA-256：dd8ec19e6ee8532abbe4b59e9a8c16c62545c6087acdb23f79a8fedf3709d2fd
+- 签名证书：CN=SHIXU, OU=PickWords, O=SHIXU, L=Shanghai, C=CN
+- 证书 SHA-256：7f81c4bdc1f1ccd6d63705614b6f0e66fcf2c19aaa200925393c6b6c2d3cecaf
 
-校验：
+## 验收说明
 
-```bash
-bash scripts/verify-release.sh app-release.apk
-```
+- 代码、资源、构建、自动测试和签名均已验证。
+- 当前手机操控/ADB 未启用，无法自动实机试听音效或截取最终总结图；设备端听感、点击流程和视觉最终确认需用户装机完成。
+- 旧版 1.2.0 及之前 APK 已作废。
 
-## 安装
-
-下载版：
-
-```
-/sdcard/Download/DSH-Go/PickWords-v1.1.3-arm64.apk
-```
-
-```bash
-adb install -r app-release.apk
-```
-
-旧版 1.1.2 / 1.1.1 / 1.1.0 / 1.0.1 APK 已作废。当前手机操控 / Shizuku / 自连 ADB 通道未启用，未能在设备上实际点击“更新”页的浏览器跳转；APK 已完成实际构建，并通过版本、URL、权限、签名和测试检查。
+下载位置：/sdcard/Download/DSH-Go/PickWords-v1.2.1-arm64.apk

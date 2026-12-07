@@ -1,0 +1,66 @@
+[
+  {
+    "id": "zhongkao",
+    "name": "中考词书",
+    "category": "中学",
+    "description": "中考核心词汇，合并乱序与顺序词表并去重。",
+    "wordCount": 3261,
+    "asset": "zhongkao.tsv"
+  },
+  {
+    "id": "gaokao",
+    "name": "高考词书",
+    "category": "中学",
+    "description": "高考英语核心词汇与词义。",
+    "wordCount": 3743,
+    "asset": "gaokao.tsv"
+  },
+  {
+    "id": "cet4",
+    "name": "四级词书",
+    "category": "大学",
+    "description": "大学英语四级核心词汇。",
+    "wordCount": 4544,
+    "asset": "cet4.tsv"
+  },
+  {
+    "id": "cet6",
+    "name": "六级词书",
+    "category": "大学",
+    "description": "大学英语六级核心词汇。",
+    "wordCount": 3991,
+    "asset": "cet6.tsv"
+  },
+  {
+    "id": "kaoyan",
+    "name": "考研词书",
+    "category": "考研",
+    "description": "考研英语核心词汇。",
+    "wordCount": 5047,
+    "asset": "kaoyan.tsv"
+  },
+  {
+    "id": "toefl",
+    "name": "托福词书",
+    "category": "留学",
+    "description": "TOEFL 核心词汇与常用释义。",
+    "wordCount": 10367,
+    "asset": "toefl.tsv"
+  },
+  {
+    "id": "sat",
+    "name": "SAT 词书",
+    "category": "留学",
+    "description": "SAT 核心词汇与常用释义。",
+    "wordCount": 4464,
+    "asset": "sat.tsv"
+  },
+  {
+    "id": "dictionary",
+    "name": "现代英汉词典",
+    "category": "工具书",
+    "description": "综合英汉词典条目，适合查询和扩展学习。",
+    "wordCount": 33615,
+    "asset": "dictionary.tsv"
+  }
+]

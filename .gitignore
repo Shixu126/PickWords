@@ -1,0 +1,21 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+keystore.properties
+keystore/*.jks
+*.apk
+.kotlin/
+
+# Local unrelated media project
+/video-shotcraft-main/
+
+# Locally packaged release artifacts
+/app-release.apk.sha256
+/PickWords-*-source.zip

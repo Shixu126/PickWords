@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.0.21" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose Material 3" />
   <img src="https://img.shields.io/badge/Offline-100%25-14352C" alt="100% offline" />
-  <img src="https://img.shields.io/badge/version-1.1.3-2E7D5B" alt="version 1.1.3" />
+  <img src="https://img.shields.io/badge/version-1.2.1-2E7D5B" alt="version 1.2.1" />
 </p>
 
 <p align="center">
@@ -46,7 +46,8 @@ An offline-first Android vocabulary trainer built with Kotlin, Jetpack Compose, 
 - 新词学习、旧词复习、错词本三条路径独立工作
 - 每日新词 / 复习额度可分别设置
 - 答错 10 分钟后再复习；连续答对后按 10 分钟、1 天、2 天、3 天递增
-- 答题即时反馈，选对 / 选错有区分明显的系统触感
+- 答题即时反馈，选对 / 选错有区分明显的媒体提示音与系统触感
+- 左下角星星可把当前单词加入「我的重点词书」
 - 答题页支持跳过，也可二次确认后把当前单词标记为「完全学会」
 - 横竖屏切换保留当前题目与选项状态
 - 选项数量支持 3–4 个
@@ -56,6 +57,7 @@ An offline-first Android vocabulary trainer built with Kotlin, Jetpack Compose, 
 - 创建、重命名、编辑和删除词书
 - 单词详情、学习时间线、手动加入复习、取消完全学会
 - 支持 **CSV、JSON、TXT** 导入，导入前展示解析预览
+- 点击「导入词书」后可在「添加词书」面板选择内置中考、高考、四级、六级、考研、托福、SAT 词书与现代英汉词典，默认不添加
 - 兼容常见词典字段：`word` / `term`，`meaning_simple` / `meaning`，`pos` / `tags` 等
 - 单本词书或全部词书导出
 - 仓库内包含 2,820 词的中考词库回归样本
@@ -65,12 +67,13 @@ An offline-first Android vocabulary trainer built with Kotlin, Jetpack Compose, 
 - 今日学习概览、连续学习天数、7 / 30 天趋势
 - 12 周学习热力图、词书进度、错词 TOP 10
 - 学习日历：每天的学习详情和单词列表
-- 生成 **今天 / 近 7 天 / 近 30 天** 学习总结图
+- 生成 **今天 / 近 7 天 / 近 30 天** 学习总结图；近30天使用真实学习日历，今天与近7天保留每日答题图
 - 总结图右下角显示头像和昵称，可保存或分享
 
 ### 我的与个性化
 
 - 「我的」页：圆形头像、昵称、设置、关于与「更新」入口
+- 「我的重点词书」：跨词书查看、搜索和移出收藏
 - 项目地址页可查看、复制或在浏览器打开 GitHub 项目位置
 - 头像支持相册照片，或使用字母头像颜色
 - 浅色 / 深色 / 跟随系统
@@ -80,7 +83,7 @@ An offline-first Android vocabulary trainer built with Kotlin, Jetpack Compose, 
 
 ### 数据安全
 
-- 完整 JSON 备份包含词书、单词、答题记录、设置、昵称、头像和取色方案
+- 完整 JSON 备份包含词书、单词、答题记录、重点词书、设置、昵称、头像和取色方案
 - 恢复前校验数据版本和关联关系，避免把损坏备份写进数据库
 - 清空学习记录、重置学习进度均有明确确认
 - 使用 SAF 选择导入 / 导出位置，不申请存储权限
@@ -206,7 +209,7 @@ apple	苹果
 
 ## 测试
 
-当前仓库包含 **49 个 JVM 单元测试**，覆盖：
+当前仓库包含 **50 个 JVM 单元测试**，覆盖：
 
 - 复习排序、完全学会排除、连续答对与间隔计算
 - 每日新词 / 复习额度
@@ -243,7 +246,7 @@ scripts/          图标生成脚本
 
 ## 当前版本
 
-- **1.1.3**（versionCode 6）
+- **1.2.1**（versionCode 8）
 - minSdk 26 / targetSdk 35 / compileSdk 35
 - Release APK 仅包含 arm64-v8a
 - 不申请 INTERNET、存储、相机或振动权限
