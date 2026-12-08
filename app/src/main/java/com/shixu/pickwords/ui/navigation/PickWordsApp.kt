@@ -27,14 +27,19 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -45,6 +50,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.shixu.pickwords.di.AppContainer
 import com.shixu.pickwords.model.AnswerMode
+import com.shixu.pickwords.ui.appViewModel
 import com.shixu.pickwords.ui.components.LocalAppSnackbar
 import com.shixu.pickwords.ui.screens.books.BookDetailRoute
 import com.shixu.pickwords.ui.screens.books.BooksRoute
@@ -60,6 +66,7 @@ import com.shixu.pickwords.ui.screens.settings.LearningSettingsRoute
 import com.shixu.pickwords.ui.screens.settings.SettingsHomeRoute
 import com.shixu.pickwords.ui.screens.stats.StatsRoute
 import com.shixu.pickwords.ui.screens.update.UpdateScreen
+import com.shixu.pickwords.ui.screens.update.UpdateViewModel
 import com.shixu.pickwords.ui.screens.word.WordDetailRoute
 import com.shixu.pickwords.ui.screens.wrong.WrongBookRoute
 
@@ -81,9 +88,27 @@ private val bottomDestinations = listOf(
 fun PickWordsApp(container: AppContainer) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
+    val updateViewModel: UpdateViewModel = appViewModel { UpdateViewModel(it) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in Routes.topLevel
+    var sessionBottomActionPx by remember { mutableStateOf(0) }
+    val sessionSnackbarInset = with(LocalDensity.current) {
+        val action = if (sessionBottomActionPx > 0) sessionBottomActionPx else 96.dp.roundToPx()
+        (action + 12.dp.roundToPx()).toDp()
+    }
+
+    LaunchedEffect(Unit) {
+        val release = updateViewModel.checkOnLaunch() ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = "发现新版本 " + release.versionName,
+            actionLabel = "查看",
+            withDismissAction = true
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            navController.navigate(Routes.UPDATE) { launchSingleTop = true }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -120,7 +145,12 @@ fun PickWordsApp(container: AppContainer) {
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
-                modifier = if (showBottomBar) Modifier else Modifier.navigationBarsPadding()
+                modifier = when {
+                    showBottomBar -> Modifier
+                    currentRoute == Routes.TODAY_SESSION ->
+                        Modifier.padding(bottom = sessionSnackbarInset)
+                    else -> Modifier.navigationBarsPadding()
+                }
             )
         }
     ) { innerPadding ->
@@ -238,7 +268,8 @@ fun PickWordsApp(container: AppContainer) {
                             navController.navigate(Routes.BOOKS) {
                                 launchSingleTop = true
                             }
-                        }
+                        },
+                        onBottomActionHeightChange = { sessionBottomActionPx = it }
                     )
                 }
                 composable(
@@ -297,7 +328,10 @@ fun PickWordsApp(container: AppContainer) {
                     )
                 }
                 composable(Routes.UPDATE) {
-                    UpdateScreen(onBack = { navController.popBackStack() })
+                    UpdateScreen(
+                        viewModel = updateViewModel,
+                        onBack = { navController.popBackStack() }
+                    )
                 }
             }
         }

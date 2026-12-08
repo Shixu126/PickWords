@@ -11,6 +11,7 @@ import com.shixu.pickwords.data.repository.FavoritesRepository
 import com.shixu.pickwords.data.repository.StatsRepository
 import com.shixu.pickwords.data.repository.WordRepository
 import com.shixu.pickwords.data.transfer.DataTransferRepository
+import com.shixu.pickwords.data.update.UpdateRepository
 
 class AppContainer(context: Context) {
     val applicationContext: Context = context.applicationContext
@@ -23,6 +24,7 @@ class AppContainer(context: Context) {
     val statsRepository = StatsRepository(database)
     val importService = ImportService(applicationContext, wordRepository)
     val summaryImageGenerator = SummaryImageGenerator(applicationContext)
+    val updateRepository = UpdateRepository()
     val dataTransferRepository = DataTransferRepository(
         context = applicationContext,
         database = database,

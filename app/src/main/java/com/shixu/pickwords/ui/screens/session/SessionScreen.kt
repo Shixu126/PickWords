@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -60,6 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -82,7 +84,8 @@ fun SessionRoute(
     mode: AnswerMode,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenBooks: () -> Unit
+    onOpenBooks: () -> Unit,
+    onBottomActionHeightChange: (Int) -> Unit
 ) {
     val viewModel: SessionViewModel = appViewModel(key = mode.name) {
         SessionViewModel(it, mode)
@@ -130,7 +133,8 @@ fun SessionRoute(
         onToggleFavorite = viewModel::toggleCurrentFavorite,
         onRetry = viewModel::loadSession,
         onOpenSettings = onOpenSettings,
-        onOpenBooks = onOpenBooks
+        onOpenBooks = onOpenBooks,
+        onBottomActionHeightChange = onBottomActionHeightChange
     )
 }
 
@@ -145,7 +149,8 @@ private fun SessionScreen(
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenBooks: () -> Unit
+    onOpenBooks: () -> Unit,
+    onBottomActionHeightChange: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -188,7 +193,8 @@ private fun SessionScreen(
                 onNext = onNext,
                 onMarkMastered = onMarkMastered,
                 onToggleFavorite = onToggleFavorite,
-                onBack = onBack
+                onBack = onBack,
+                onBottomActionHeightChange = onBottomActionHeightChange
             )
         }
     }
@@ -254,7 +260,8 @@ private fun ActiveQuestion(
     onNext: () -> Unit,
     onMarkMastered: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onBottomActionHeightChange: (Int) -> Unit
 ) {
     val word = state.currentWord ?: return
     var showMasterConfirm by rememberSaveable { mutableStateOf(false) }
@@ -374,7 +381,8 @@ private fun ActiveQuestion(
             onToggleFavorite = onToggleFavorite,
             onSkip = onSkip,
             onNext = onNext,
-            onMarkRequested = { showMasterConfirm = true }
+            onMarkRequested = { showMasterConfirm = true },
+            onHeightChanged = onBottomActionHeightChange
         )
     }
 
@@ -384,7 +392,11 @@ private fun ActiveQuestion(
             title = { Text("标记为完全学会？") },
             text = {
                 Text(
-                    "「${word.term}」将退出学习与复习，立即从本轮移除，不会生成答题记录。之后可以在单词详情中取消完全学会。"
+                    if (state.feedback != null) {
+                        "「${word.term}」将退出学习与复习，并从本轮移除；本次答题记录会保留。之后可以在单词详情中取消完全学会。"
+                    } else {
+                        "「${word.term}」将退出学习与复习，立即从本轮移除，不会生成答题记录。之后可以在单词详情中取消完全学会。"
+                    }
                 )
             },
             confirmButton = {
@@ -545,9 +557,11 @@ private fun SessionBottomAction(
     onToggleFavorite: () -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
-    onMarkRequested: () -> Unit
+    onMarkRequested: () -> Unit,
+    onHeightChanged: (Int) -> Unit
 ) {
     Surface(
+        modifier = Modifier.onSizeChanged { onHeightChanged(it.height) },
         color = MaterialTheme.colorScheme.background,
         shadowElevation = 8.dp
     ) {
@@ -613,6 +627,14 @@ private fun SessionBottomAction(
                         enabled = state.currentWord != null && !state.markingMastered,
                         onClick = onToggleFavorite
                     )
+                    if (state.feedback?.isCorrect == true) {
+                        MasteredStarButton(
+                            busy = state.markingMastered,
+                            enabled = state.currentWord != null && !state.submitting &&
+                                !state.preparingOptions,
+                            onClick = onMarkRequested
+                        )
+                    }
                     Button(
                         onClick = onNext,
                         enabled = !state.submitting,
@@ -623,6 +645,39 @@ private fun SessionBottomAction(
                         Text(if (state.isLastQuestion) "查看本轮结果" else "下一题")
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MasteredStarButton(
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .size(50.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled && !busy, onClick = onClick),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(19.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Icon(
+                    Icons.Rounded.School,
+                    contentDescription = "完全学会",
+                    modifier = Modifier.size(24.dp)
+                )
             }
         }
     }

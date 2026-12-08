@@ -76,7 +76,7 @@ fun AboutScreen(onBack: () -> Unit) {
                         Text("软件简介", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "拾词是一款完全离线的 Android 单词学习应用。它把词书、新词学习、错词复习、学习日历和数据备份都留在你的设备上，不申请网络权限，也不需要账号。",
+                            "拾词是一款本地优先的 Android 单词学习应用。它把词书、新词学习、错词复习、学习日历和数据备份都留在你的设备上，不需要账号。只有开启自动检查或手动检查更新时，应用才会访问 GitHub。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -95,7 +95,7 @@ fun AboutScreen(onBack: () -> Unit) {
                             }
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "完全离线 · 不申请 INTERNET 权限",
+                                "本地优先 · 学习数据不出设备",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -113,9 +113,26 @@ fun AboutScreen(onBack: () -> Unit) {
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         ChangelogEntry(
+                            version = "1.2.2",
+                            date = "2026.12.08",
+                            current = true,
+                            changes = listOf(
+                                "修复中考词书 56 条释义为「无」，并自动修复已导入数据",
+                                "答题音效改为低延迟播放，提高音量，修复错误音偶发不响",
+                                "正确答题后新增「完全学会」按钮，提示不再遮挡底部操作",
+                                "更新页支持 GitHub 在线检查、应用内下载与签名校验安装",
+                                "新增启动时自动检查更新开关，默认关闭",
+                                "更新隐私与权限说明"
+                            )
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 14.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
+                        ChangelogEntry(
                             version = "1.2.1",
                             date = "2026.12.07",
-                            current = true,
+                            current = false,
                             changes = listOf(
                                 "修复答题提示音无声问题，正确与错误音效更稳定",
                                 "学习总结图仅近30天使用学习日历，今天与近7天保留原图表",

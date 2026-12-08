@@ -163,7 +163,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "拾词是一款完全离线的单词学习应用。没有账号，没有广告，学习数据只留在这一台设备上。",
+            "拾词是一款本地优先的单词学习应用。没有账号，没有广告，学习数据只留在这一台设备上。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -171,7 +171,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
         IntroFeature(
             icon = Icons.Rounded.Lock,
             title = "安静地离线学习",
-            description = "不申请网络权限，词书、头像和学习记录都保存在本机。"
+            description = "学习数据保存在本机；只有你开启更新检查或手动检查时，才会访问 GitHub。"
         )
         Spacer(Modifier.height(20.dp))
         IntroFeature(
@@ -208,7 +208,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
             )
             Spacer(Modifier.width(5.dp))
             Text(
-                "完全离线 · 不申请 INTERNET 权限",
+                "本地优先 · 学习数据不出设备",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

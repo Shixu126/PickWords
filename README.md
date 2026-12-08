@@ -7,16 +7,16 @@
 <p align="center"><strong>把遇见过的词，慢慢拾起来。</strong></p>
 
 <p align="center">
-  一款完全离线的 Android 单词学习应用。<br />
-  没有账号，没有广告，没有网络权限；学习数据只留在你的设备上。
+  一款本地优先的 Android 单词学习应用。<br />
+  没有账号，没有广告；学习数据只留在你的设备上，更新检查仅在开启时访问 GitHub。
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.0.21" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose Material 3" />
-  <img src="https://img.shields.io/badge/Offline-100%25-14352C" alt="100% offline" />
-  <img src="https://img.shields.io/badge/version-1.2.1-2E7D5B" alt="version 1.2.1" />
+  <img src="https://img.shields.io/badge/Local--first-2E7D5B" alt="Local-first" />
+  <img src="https://img.shields.io/badge/version-1.2.2-2E7D5B" alt="version 1.2.2" />
 </p>
 
 <p align="center">
@@ -33,7 +33,8 @@ An offline-first Android vocabulary trainer built with Kotlin, Jetpack Compose, 
 
 ## 为什么是拾词
 
-- **真正离线**：AndroidManifest 不申请 `INTERNET` 权限。词书、答题记录、头像、备份全部在本机完成，没有账号体系、云同步、广告或统计 SDK。
+- **本地优先**：词书、答题记录、头像和备份默认全部留在本机，没有账号体系、云同步、广告或统计 SDK。只有开启自动检查更新或手动检查时，才通过 HTTPS 访问 GitHub 的公开版本信息；不会上传学习数据。
+- **可控更新**：默认不联网检查；开启后可在应用内下载签名 APK，校验包名、版本和签名后交给系统安装器。
 - **自己的数据**：完整备份可以导出到任意位置，也可以随时恢复。卸载前导出一次，数据就能带走。
 - **清晰的节奏**：新词与复习额度分开计算，答错的词进入复习队列；不是无限刷词，而是每天只学该学的量。
 - **真实统计**：趋势图、热力图、日历和总结图都来自 Room 中的实际答题记录，不使用演示数据。
@@ -209,7 +210,7 @@ apple	苹果
 
 ## 测试
 
-当前仓库包含 **50 个 JVM 单元测试**，覆盖：
+当前仓库包含 **54 个 JVM 单元测试**，覆盖：
 
 - 复习排序、完全学会排除、连续答对与间隔计算
 - 每日新词 / 复习额度
@@ -219,6 +220,8 @@ apple	苹果
 - 完整备份序列化、校验与恢复
 - 统计准确率、连续学习、日历数据
 - 学习总结周期
+- GitHub Release 解析、版本比较与 APK 资源选择
+- 中考释义修复表完整性
 - 首次引导完成条件
 
 运行：
@@ -233,7 +236,7 @@ apple	苹果
 
 ```text
 app/src/main/java/com/shixu/pickwords/
-  data/          Room、设置、导入、备份、Repository
+  data/          Room、设置、导入、备份、更新检查、Repository
   domain/        复习算法、每日额度、统计计算
   model/         数据模型与 UI 状态
   ui/            Compose 主题、组件、页面、ViewModel
@@ -246,10 +249,10 @@ scripts/          图标生成脚本
 
 ## 当前版本
 
-- **1.2.1**（versionCode 8）
+- **1.2.2**（versionCode 9）
 - minSdk 26 / targetSdk 35 / compileSdk 35
 - Release APK 仅包含 arm64-v8a
-- 不申请 INTERNET、存储、相机或振动权限
+- 权限仅包含 INTERNET 与 REQUEST_INSTALL_PACKAGES，仅用于可选的 GitHub 更新检查和用户主动安装 APK；不申请存储、相机或振动权限
 - APK 使用 v2 签名
 
 [下载最新 APK](../../releases/latest)

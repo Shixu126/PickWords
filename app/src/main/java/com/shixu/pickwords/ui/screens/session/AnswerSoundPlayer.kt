@@ -8,94 +8,120 @@ import android.media.SoundPool
 import com.shixu.pickwords.R
 
 /**
- * Answer cues are intentionally played on the media stream. The previous
- * sonification stream can be muted by some devices even when media volume is
- * available. Two preloaded MediaPlayers keep latency low; SoundPool is kept as
- * a fallback if the platform refuses to create a MediaPlayer.
+ * Short answer cues belong on the media stream. SoundPool is preloaded and
+ * avoids the start-up latency of MediaPlayer; MediaPlayer is only a fallback
+ * when the platform refuses to create or decode the SoundPool samples.
  */
 class AnswerSoundPlayer(context: Context) {
+    private val appContext = context.applicationContext
     private val audioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
-        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    private val correctPlayer: MediaPlayer? = createPlayer(context, R.raw.answer_correct)
-    private val wrongPlayer: MediaPlayer? = createPlayer(context, R.raw.answer_wrong)
-
-    private var fallbackPool: SoundPool? = null
-    private var fallbackCorrectId = 0
-    private var fallbackWrongId = 0
-    private var fallbackLoaded = 0
+    private var soundPool: SoundPool? = null
+    private var correctSoundId = 0
+    private var wrongSoundId = 0
+    private val loadedSamples = mutableSetOf<Int>()
     private var pendingCorrect: Boolean? = null
+    private var fallbackCreating = false
+    private var mediaCorrect: MediaPlayer? = null
+    private var mediaWrong: MediaPlayer? = null
 
     init {
-        correctPlayer?.setVolume(0.82f, 0.82f)
-        wrongPlayer?.setVolume(0.72f, 0.72f)
-        if (correctPlayer == null || wrongPlayer == null) {
-            createFallback(context)
+        val pool = runCatching {
+            SoundPool.Builder()
+                .setMaxStreams(2)
+                .setAudioAttributes(audioAttributes)
+                .build()
+        }.getOrNull()
+        if (pool == null) {
+            useMediaFallback()
+        } else {
+            soundPool = pool
+            pool.setOnLoadCompleteListener { _, sampleId, status ->
+                if (status == 0) {
+                    loadedSamples += sampleId
+                    if (loadedSamples.size >= 2) {
+                        pendingCorrect?.let { playPooled(it) }
+                        pendingCorrect = null
+                    }
+                } else {
+                    useMediaFallback()
+                }
+            }
+            correctSoundId = pool.load(appContext, R.raw.answer_correct, 1)
+            wrongSoundId = pool.load(appContext, R.raw.answer_wrong, 1)
+            if (correctSoundId == 0 || wrongSoundId == 0) {
+                useMediaFallback()
+            }
         }
     }
 
-    private fun createPlayer(context: Context, resourceId: Int): MediaPlayer? =
+    fun play(correct: Boolean) {
+        if (mediaCorrect != null || mediaWrong != null) {
+            playFallback(correct)
+            return
+        }
+        if (soundPool != null && loadedSamples.size >= 2) {
+            playPooled(correct)
+        } else if (soundPool != null) {
+            pendingCorrect = correct
+        } else {
+            useMediaFallback()
+            playFallback(correct)
+        }
+    }
+
+    private fun playPooled(correct: Boolean) {
+        val pool = soundPool ?: return
+        val id = if (correct) correctSoundId else wrongSoundId
+        if (id == 0) return
+        runCatching { pool.play(id, 1f, 1f, 1, 0, 1f) }
+    }
+
+    private fun useMediaFallback() {
+        if (fallbackCreating || mediaCorrect != null || mediaWrong != null) return
+        fallbackCreating = true
+        runCatching { soundPool?.release() }
+        soundPool = null
+        loadedSamples.clear()
+        mediaCorrect = createMediaPlayer(R.raw.answer_correct)
+        mediaWrong = createMediaPlayer(R.raw.answer_wrong)
+        fallbackCreating = false
+        pendingCorrect?.let { playFallback(it) }
+        pendingCorrect = null
+    }
+
+    private fun createMediaPlayer(resourceId: Int): MediaPlayer? =
         runCatching {
             MediaPlayer.create(
-                context.applicationContext,
+                appContext,
                 resourceId,
                 audioAttributes,
                 AudioManager.AUDIO_SESSION_ID_GENERATE
             )
-        }.getOrNull()
-
-    private fun createFallback(context: Context) {
-        val pool = SoundPool.Builder()
-            .setMaxStreams(1)
-            .setAudioAttributes(audioAttributes)
-            .build()
-        pool.setOnLoadCompleteListener { _, _, status ->
-            if (status == 0) {
-                fallbackLoaded++
-                if (fallbackLoaded >= 2) {
-                    pendingCorrect?.let { playFallback(it) }
-                    pendingCorrect = null
-                }
-            }
-        }
-        fallbackCorrectId = pool.load(context.applicationContext, R.raw.answer_correct, 1)
-        fallbackWrongId = pool.load(context.applicationContext, R.raw.answer_wrong, 1)
-        fallbackPool = pool
-    }
-
-    fun play(correct: Boolean) {
-        val target = if (correct) correctPlayer else wrongPlayer
-        val other = if (correct) wrongPlayer else correctPlayer
-        if (target != null) {
-            runCatching {
-                if (other?.isPlaying == true) other.pause()
-                if (target.isPlaying) target.pause()
-                target.seekTo(0)
-                target.start()
-            }
-            return
-        }
-        if (fallbackLoaded >= 2) {
-            playFallback(correct)
-        } else {
-            pendingCorrect = correct
-        }
-    }
+        }.getOrNull()?.apply { setVolume(1f, 1f) }
 
     private fun playFallback(correct: Boolean) {
-        val pool = fallbackPool ?: return
-        val id = if (correct) fallbackCorrectId else fallbackWrongId
-        val volume = if (correct) 0.82f else 0.72f
-        runCatching { pool.play(id, volume, volume, 1, 0, 1f) }
+        val target = if (correct) mediaCorrect else mediaWrong
+        val other = if (correct) mediaWrong else mediaCorrect
+        if (target == null) return
+        runCatching {
+            if (other?.isPlaying == true) other.pause()
+            if (target.isPlaying) target.pause()
+            target.seekTo(0)
+            target.start()
+        }
     }
 
     fun release() {
         pendingCorrect = null
-        runCatching { correctPlayer?.release() }
-        runCatching { wrongPlayer?.release() }
-        runCatching { fallbackPool?.release() }
-        fallbackPool = null
+        runCatching { soundPool?.release() }
+        soundPool = null
+        runCatching { mediaCorrect?.release() }
+        runCatching { mediaWrong?.release() }
+        mediaCorrect = null
+        mediaWrong = null
     }
 }

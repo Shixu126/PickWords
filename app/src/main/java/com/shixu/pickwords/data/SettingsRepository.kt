@@ -29,6 +29,7 @@ class SettingsRepository(private val context: Context) {
         val dynamicColor = booleanPreferencesKey("dynamic_color")
         val colorStyle = stringPreferencesKey("color_style")
         val currentBookId = longPreferencesKey("current_book_id")
+        val autoUpdateCheck = booleanPreferencesKey("auto_update_check")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data
@@ -37,6 +38,13 @@ class SettingsRepository(private val context: Context) {
             else throw error
         }
         .map(::readSettings)
+
+    val autoUpdateCheck: Flow<Boolean> = context.settingsDataStore.data
+        .catch { error ->
+            if (error is IOException) emit(androidx.datastore.preferences.core.emptyPreferences())
+            else throw error
+        }
+        .map { preferences -> preferences[Keys.autoUpdateCheck] ?: false }
 
     suspend fun snapshot(): AppSettings = settings.first()
 
@@ -79,6 +87,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setColorStyle(value: ColorStyle) {
         context.settingsDataStore.edit { it[Keys.colorStyle] = value.name }
+    }
+
+    suspend fun setAutoUpdateCheck(value: Boolean) {
+        context.settingsDataStore.edit { it[Keys.autoUpdateCheck] = value }
     }
 
     suspend fun setCurrentBookId(bookId: Long?) {

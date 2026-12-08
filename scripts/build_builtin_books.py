@@ -21,6 +21,7 @@ from pathlib import Path
 MEANING_LIMIT = 500
 TAG_LIMIT = 300
 PHONETIC_LIMIT = 120
+ZHONGKAO_FIXES_PATH = Path(__file__).with_name("zhongkao_meaning_fixes.json")
 
 CATALOG = [
     {
@@ -80,6 +81,19 @@ CATALOG = [
         "sources": ["dictionary.txt"],
     },
 ]
+
+
+def load_zhongkao_fixes() -> dict[str, str]:
+    data = json.loads(ZHONGKAO_FIXES_PATH.read_text(encoding="utf-8"))
+    fixes = {}
+    for row in data:
+        term = clean(str(row.get("term") or ""))
+        meaning = cap(str(row.get("meaning") or ""), MEANING_LIMIT)
+        if term and meaning:
+            fixes[term] = meaning
+    if len(fixes) != 56:
+        raise SystemExit(f"expected 56 zhongkao fixes, got {len(fixes)}")
+    return fixes
 
 
 def clean(value: str) -> str:
@@ -213,6 +227,15 @@ def build_book(item: dict, source_dir: Path, phones: dict[str, str]) -> tuple[li
                     " / ".join(dict.fromkeys((existing["tags"] + " / " + tags).split(" / "))),
                     TAG_LIMIT,
                 )
+    if item["id"] == "zhongkao":
+        fixes = load_zhongkao_fixes()
+        missing = [term for term in fixes if term.casefold() not in keyed]
+        if missing:
+            raise SystemExit(f"zhongkao fix terms missing: {missing}")
+        for term, meaning in fixes.items():
+            keyed[term.casefold()]["meaning"] = meaning
+        if any(row["meaning"] == "无" for row in keyed.values()):
+            raise SystemExit("zhongkao still contains an empty meaning")
     rows = sorted(keyed.values(), key=lambda row: row["term"].casefold())
     return rows, item
 

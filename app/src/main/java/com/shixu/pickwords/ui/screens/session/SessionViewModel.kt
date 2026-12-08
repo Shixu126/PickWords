@@ -275,8 +275,10 @@ class SessionViewModel(
     fun markCurrentMastered() {
         val snapshot = _uiState.value
         val word = snapshot.currentWord ?: return
+        val feedback = snapshot.feedback
         if (snapshot.loading || snapshot.completed || snapshot.submitting ||
-            snapshot.markingMastered || snapshot.preparingOptions || snapshot.feedback != null
+            snapshot.markingMastered || snapshot.preparingOptions ||
+            (feedback != null && !feedback.isCorrect)
         ) {
             return
         }

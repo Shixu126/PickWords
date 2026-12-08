@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DailyStatEntity::class,
         FavoriteWordEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -59,13 +59,24 @@ abstract class PickWordsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ZhongkaoMeaningFixes.entries.forEach { (term, meaning) ->
+                    db.execSQL(
+                        "UPDATE words SET meaning = ? WHERE term = ? AND meaning = '无'",
+                        arrayOf(meaning, term)
+                    )
+                }
+            }
+        }
+
         fun build(context: Context): PickWordsDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 PickWordsDatabase::class.java,
                 "pickwords.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
                         super.onOpen(db)

@@ -6,13 +6,13 @@ data class AgreementSection(
 )
 
 object UserAgreement {
-    const val VERSION = "1.1.0"
-    const val EFFECTIVE_DATE = "2026年12月6日"
+    const val VERSION = "1.2.0"
+    const val EFFECTIVE_DATE = "2026年12月8日"
 
     val sections = listOf(
         AgreementSection(
             "一、服务说明",
-            "拾词（PickWords）是一款完全离线的 Android 单词学习工具，提供词书管理、新词学习、错词复习、学习统计、学习日历和本地数据备份功能。应用不提供账号注册、登录、云同步、在线词典或付费服务。"
+            "拾词（PickWords）是一款本地优先的 Android 单词学习工具，提供词书管理、新词学习、错词复习、学习统计、学习日历、本地数据备份，以及可选的 GitHub 更新检查与应用内下载安装功能。应用不提供账号注册、登录、云同步、在线词典或付费服务。"
         ),
         AgreementSection(
             "二、本地数据与备份",
@@ -20,7 +20,7 @@ object UserAgreement {
         ),
         AgreementSection(
             "三、隐私与权限",
-            "拾词不申请 INTERNET 权限，不会上传、同步或向第三方发送你的学习数据。选择头像时，应用通过系统文件选择器读取你主动选择的照片，并将其复制到应用私有目录；应用不读取相册中的其他内容。应用不包含广告、用户追踪或统计 SDK。"
+            "学习数据保存在本机，不会上传、同步或向第三方发送。只有你在「更新」中开启自动检查或手动检查更新时，应用才通过 HTTPS 访问 GitHub 的公开版本信息；更新 APK 只会由你主动下载，并在校验包名、版本号和签名后交给系统安装器。INTERNET 和 REQUEST_INSTALL_PACKAGES 权限仅用于这一功能。选择头像时，应用通过系统文件选择器读取你主动选择的照片，并将其复制到应用私有目录；应用不读取相册中的其他内容。应用不包含广告、用户追踪或统计 SDK。"
         ),
         AgreementSection(
             "四、用户内容",

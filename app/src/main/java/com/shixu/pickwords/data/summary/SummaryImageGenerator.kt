@@ -465,7 +465,7 @@ class SummaryImageGenerator(private val context: Context) {
             maxLines = 2
         )
         canvas.drawText(
-            "完全离线 · 数据留在本机",
+            "学习数据留在本机",
             72f,
             1360f,
             textPaint(18f, withAlpha(p.onSurfaceVariant, 175))

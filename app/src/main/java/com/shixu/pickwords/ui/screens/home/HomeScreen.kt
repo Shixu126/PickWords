@@ -164,7 +164,7 @@ private fun HomeWithoutBooks(onOpenBooks: () -> Unit) {
             EmptyState(
                 icon = Icons.Rounded.MenuBook,
                 title = "先建一本自己的词书",
-                description = "拾词完全离线运行。创建词书后，从 CSV、JSON 或 TXT 导入单词，学习记录会保存在这台设备上。",
+                description = "拾词的学习记录保存在本机。创建词书后，可以从 CSV、JSON 或 TXT 导入单词；只有开启更新检查时才会访问 GitHub。",
                 actionLabel = "前往词书",
                 onAction = onOpenBooks
             )

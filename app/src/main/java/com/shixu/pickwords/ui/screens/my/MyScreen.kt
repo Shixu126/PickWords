@@ -180,7 +180,7 @@ fun MyRoute(
                         modifier = Modifier.weight(1f),
                         icon = Icons.Rounded.Refresh,
                         title = "更新",
-                        subtitle = "项目主页",
+                        subtitle = "检查更新",
                         onClick = onOpenUpdates
                     )
                 }
@@ -306,7 +306,7 @@ private fun ProfileHero(
                     Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        "完全离线 · 本机学习档案",
+                        "本地优先 · 本机学习档案",
                         style = MaterialTheme.typography.labelSmall
                     )
                 }

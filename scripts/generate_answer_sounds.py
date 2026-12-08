@@ -65,7 +65,7 @@ def main() -> None:
             (1760.0, 0.145, 0.18, 0.12),
         ],
         duration=0.38,
-        peak=0.55,
+        peak=0.96,
     )
     wrong = render(
         [
@@ -73,7 +73,7 @@ def main() -> None:
             (146.8, 0.095, 0.22, 0.48),
         ],
         duration=0.32,
-        peak=0.38,
+        peak=0.90,
     )
     save(out / "answer_correct.wav", correct)
     save(out / "answer_wrong.wav", wrong)
