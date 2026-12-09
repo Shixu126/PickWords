@@ -56,6 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -179,11 +180,6 @@ private fun BrandLine() {
         Spacer(Modifier.width(12.dp))
         Column {
             Text("拾词", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "PickWords · 离线词汇",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -210,24 +206,24 @@ private fun HomeContent(
             HomeHeader(state, onSwitchBook, onOpenBook)
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle("开始学习")
-                LearnModeCard(state, onStartLearn)
-                ReviewModeCard(state, onStartReview)
-            }
+            QuickActions(
+                state = state,
+                onOpenWrongBook = onOpenWrongBook,
+                onOpenCalendar = onOpenCalendar
+            )
+        }
+        item {
+            StudyStartActions(
+                state = state,
+                onStartLearn = onStartLearn,
+                onStartReview = onStartReview
+            )
         }
         item {
             TodayOverview(state)
         }
         item {
             DailyProgress(state)
-        }
-        item {
-            QuickActions(
-                state = state,
-                onOpenWrongBook = onOpenWrongBook,
-                onOpenCalendar = onOpenCalendar
-            )
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -246,11 +242,6 @@ private fun HomeHeader(state: HomeUiState, onSwitchBook: () -> Unit, onOpenBook:
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("拾词", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "PickWords · 离线词汇",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
             Surface(
                 shape = CircleShape,
@@ -410,6 +401,121 @@ private fun ProgressLine(label: String, progressText: String, progress: Float, c
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             drawStopIndicator = {}
         )
+    }
+}
+
+@Composable
+private fun StudyStartActions(
+    state: HomeUiState,
+    onStartLearn: () -> Unit,
+    onStartReview: () -> Unit
+) {
+    val book = state.currentBook ?: return
+    val learnStatus = when {
+        state.availableNewInBook > 0 -> "剩余 " + state.availableNewInBook + " 个新词"
+        state.dueLearningNow > 0 -> state.dueLearningNow.toString() + " 个词待巩固"
+        state.newRemaining <= 0 -> "今日新词已完成"
+        else -> "暂无可学新词"
+    }
+    val reviewStatus = when {
+        book.pendingReview <= 0 -> "暂无待复习"
+        state.reviewRemaining <= 0 -> "今日复习已完成"
+        else -> "待复习 " + book.pendingReview + " 个"
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        StartActionCard(
+            modifier = Modifier.weight(1f),
+            title = "开始学习",
+            subtitle = learnStatus,
+            icon = Icons.Rounded.School,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            accentColor = MaterialTheme.colorScheme.primary,
+            accentContentColor = MaterialTheme.colorScheme.onPrimary,
+            enabled = state.canStartLearn,
+            onClick = onStartLearn
+        )
+        StartActionCard(
+            modifier = Modifier.weight(1f),
+            title = "开始复习",
+            subtitle = reviewStatus,
+            icon = Icons.Rounded.EditNote,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            accentColor = MaterialTheme.colorScheme.secondary,
+            accentContentColor = MaterialTheme.colorScheme.onSecondary,
+            enabled = state.canStartReview,
+            onClick = onStartReview
+        )
+    }
+}
+
+@Composable
+private fun StartActionCard(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    accentColor: Color,
+    accentContentColor: Color,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(118.dp)
+            .alpha(if (enabled) 1f else 0.58f)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .clickable(enabled = enabled, onClick = onClick),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = containerColor,
+        contentColor = contentColor
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = accentColor,
+                    contentColor = accentContentColor
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.padding(7.dp).size(17.dp)
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = contentColor.copy(alpha = 0.72f),
+                    maxLines = 1
+                )
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = contentColor.copy(alpha = 0.65f)
+                )
+            }
+        }
     }
 }
 

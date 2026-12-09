@@ -28,6 +28,7 @@ def tone(freq: float, start: float, length: float, amp: float, duration: float) 
         env = envelope(t, length, 0.012, 0.10)
         wave_value = math.sin(2.0 * math.pi * freq * t)
         wave_value += 0.16 * math.sin(2.0 * math.pi * freq * 2.0 * t)
+        wave_value += 0.08 * math.sin(2.0 * math.pi * freq * 3.0 * t)
         samples.append(amp * env * wave_value)
     return samples
 
@@ -69,11 +70,12 @@ def main() -> None:
     )
     wrong = render(
         [
-            (196.0, 0.000, 0.18, 0.60),
-            (146.8, 0.095, 0.22, 0.48),
+            (440.0, 0.000, 0.16, 0.58),
+            (349.23, 0.075, 0.22, 0.52),
+            (1760.0, 0.000, 0.035, 0.10),
         ],
-        duration=0.32,
-        peak=0.90,
+        duration=0.34,
+        peak=0.95,
     )
     save(out / "answer_correct.wav", correct)
     save(out / "answer_wrong.wav", wrong)

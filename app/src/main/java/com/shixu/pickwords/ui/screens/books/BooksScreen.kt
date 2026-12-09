@@ -214,10 +214,7 @@ private fun BooksContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading(
-                title = "词书",
-                subtitle = "所有单词与学习记录都留在本机"
-            )
+            PageHeading(title = "词书")
         }
         item {
             AppSearchField(

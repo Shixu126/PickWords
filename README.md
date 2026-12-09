@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.0.21" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose Material 3" />
   <img src="https://img.shields.io/badge/Local--first-2E7D5B" alt="Local-first" />
-  <img src="https://img.shields.io/badge/version-1.2.2-2E7D5B" alt="version 1.2.2" />
+  <img src="https://img.shields.io/badge/version-1.2.3-2E7D5B" alt="version 1.2.3" />
 </p>
 
 <p align="center">
@@ -249,7 +249,7 @@ scripts/          图标生成脚本
 
 ## 当前版本
 
-- **1.2.2**（versionCode 9）
+- **1.2.3**（versionCode 10）
 - minSdk 26 / targetSdk 35 / compileSdk 35
 - Release APK 仅包含 arm64-v8a
 - 权限仅包含 INTERNET 与 REQUEST_INSTALL_PACKAGES，仅用于可选的 GitHub 更新检查和用户主动安装 APK；不申请存储、相机或振动权限

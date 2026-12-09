@@ -76,8 +76,16 @@ class AnswerSoundPlayer(context: Context) {
     private fun playPooled(correct: Boolean) {
         val pool = soundPool ?: return
         val id = if (correct) correctSoundId else wrongSoundId
-        if (id == 0) return
-        runCatching { pool.play(id, 1f, 1f, 1, 0, 1f) }
+        if (id == 0) {
+            useMediaFallback()
+            playFallback(correct)
+            return
+        }
+        val stream = runCatching { pool.play(id, 1f, 1f, 2, 0, 1f) }.getOrDefault(0)
+        if (stream == 0) {
+            useMediaFallback()
+            playFallback(correct)
+        }
     }
 
     private fun useMediaFallback() {

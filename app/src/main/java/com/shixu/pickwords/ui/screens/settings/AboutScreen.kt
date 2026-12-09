@@ -113,9 +113,24 @@ fun AboutScreen(onBack: () -> Unit) {
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         ChangelogEntry(
+                            version = "1.2.3",
+                            date = "2026.12.09",
+                            current = true,
+                            changes = listOf(
+                                "移除首页、词书页和学习总结图中多余的离线说明",
+                                "品牌落款组件移到「我的」页面底部",
+                                "继续修复答错提示音，改用更适合手机扬声器的高频提示",
+                                "开始学习与开始复习改为紧凑卡片，移到错词本和学习日历下方"
+                            )
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 14.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
+                        ChangelogEntry(
                             version = "1.2.2",
                             date = "2026.12.08",
-                            current = true,
+                            current = false,
                             changes = listOf(
                                 "修复中考词书 56 条释义为「无」，并自动修复已导入数据",
                                 "答题音效改为低延迟播放，提高音量，修复错误音偶发不响",
@@ -286,34 +301,6 @@ fun AboutScreen(onBack: () -> Unit) {
                             "复习算法、导入解析和统计均在本机完成，统计结果来自 Room 中的真实答题记录。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            item {
-                Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(Icons.Rounded.School, contentDescription = null, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text("拾词 PickWords", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "Copyright © SHIXU",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "以安静的方式，记住更多词。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center
                         )
                     }
                 }

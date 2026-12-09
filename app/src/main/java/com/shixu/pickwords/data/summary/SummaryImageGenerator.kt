@@ -464,12 +464,6 @@ class SummaryImageGenerator(private val context: Context) {
             color = p.onSurfaceVariant,
             maxLines = 2
         )
-        canvas.drawText(
-            "学习数据留在本机",
-            72f,
-            1360f,
-            textPaint(18f, withAlpha(p.onSurfaceVariant, 175))
-        )
 
         val chip = RectF(540f, 1190f, 1008f, 1330f)
         canvas.drawRoundRect(chip, 44f, 44f, fill(p.surfaceHigh))
